@@ -1,0 +1,8 @@
+# Add with `crontab -e`. Replace every [BRACKETED] value. cron runs with a short PATH, so set it here.
+# --quiet prints nothing when every page is fresh, so cron mails only when a page is stale or a count failed
+# (cron mails whatever a job prints, to the local user or MAILTO).
+PATH=[PATH]
+[MINUTE] [HOUR] * * * [KIT_DIR]/bin/house-docs staleness --build --quiet
+
+# Or post the stale list to a phone through ntfy instead of mail (the topic name is yours to pick):
+# [MINUTE] [HOUR] * * * out=$([KIT_DIR]/bin/house-docs staleness --build --quiet) || curl -s -d "$out" https://ntfy.sh/[TOPIC]

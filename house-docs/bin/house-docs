@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""house-docs: build house documentation into a private and a public cut, serve them, and count how far
+each page's sources have moved since its review.
+
+  house-docs build                   build pages/ into out/private and out/public
+  house-docs serve                   serve out/ to the addresses under [serve] allow
+  house-docs staleness [--build] [--quiet]
+                                     count each page's source changes since its review into the status
+                                     file; list the pages past the limits and exit 2 when there are any;
+                                     --build rebuilds both cuts afterwards so the private cut shows the counts
+  house-docs check                   print the settings in use and the collectors loaded
+
+Settings come from $HOUSE_DOCS_CONFIG, else ~/.config/house-docs/config.toml (see config.example.toml).
+Exit codes: 0 fine; 1 something could not be read, counted or built (stale pages are still listed);
+2 stale pages listed and nothing else went wrong.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+
+from housedocs import config, facts, staleness  # noqa: E402
+from housedocs.build import BuildError, build  # noqa: E402
+from housedocs.page import PageError, parse_page  # noqa: E402
+from housedocs.scan import Scanner, host_names  # noqa: E402
+from housedocs.serve import serve  # noqa: E402
+
+
+def _pages(pages_dir: Path):
+    pages, bad = [], []
+    for path in sorted(pages_dir.glob("*.md")):
+        try:
+            pages.append(parse_page(path))
+        except PageError as err:
+            bad.append(str(err))
+    return pages, bad
+
+
+def _build(s: config.Settings, with_status: bool, quiet: bool = False) -> int:
+    try:
+        scanner = Scanner(host_names(s))
+        pages = build(s.pages, s.out, scanner, status_file=s.status if with_status else None, settings=s)
+    except BuildError as err:
+        print(f"build failed, {len(err.errors)} problem{'s' if len(err.errors) != 1 else ''}; output left as it was:")
+        for e in err.errors:
+            print(f"  {e}")
+        return 1
+    except RuntimeError as err:
+        print(f"build failed: {err}")
+        return 1
+    if not quiet:
+        print(f"built {len(pages)} page{'s' if len(pages) != 1 else ''} into {s.out}/private and {s.out}/public")
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="house-docs")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("build", help="build both cuts; any refusal fails the whole build and changes nothing")
+    sub.add_parser("serve", help="serve out/ to the addresses under [serve] allow")
+    t = sub.add_parser("staleness", help="count each page's source changes since its review; exit 2 when any page is stale")
+    t.add_argument("--build", action="store_true", help="rebuild both cuts afterwards")
+    t.add_argument("--quiet", action="store_true", help="print only the stale pages and errors, nothing when all is fresh")
+    sub.add_parser("check", help="print the settings in use and the collectors loaded")
+    args = parser.parse_args(argv)
+
+    try:
+        s = config.load()
+        facts.load_plugins(s.collector_dirs, s)
+    except (config.ConfigError, FileNotFoundError) as err:
+        print(f"house-docs: {err}")
+        return 1
+
+    if args.command == "check":
+        print(f"settings: {s.source or 'none found, defaults in use'}")
+        print(f"site root: {s.root}")
+        print(f"output: {s.out}")
+        print(f"status file: {s.status}")
+        print(f"limits: {', '.join(f'{k} {v}' for k, v in s.limits.items())}")
+        print(f"board counting: {'on' if s.board_command else 'off'}")
+        print(f"serve: {s.get('serve', 'bind')}:{s.get('serve', 'port')} to {', '.join(map(str, s.allow))}")
+        print(f"collectors: {', '.join(sorted(facts.REGISTRY))}")
+        try:
+            print(f"scan host names: {len(host_names(s))}")
+        except RuntimeError as err:
+            print(f"scan host names: none ({err})")
+            return 1
+        return 0
+
+    if args.command == "build":
+        return _build(s, with_status=True)
+
+    if args.command == "serve":
+        serve(s.out, s.get("serve", "bind"), s.get("serve", "port"), s.allow, s.name)
+        return 0
+
+    # staleness
+    pages, bad = _pages(s.pages)
+    data = staleness.write_status(pages, s.status, board_count=staleness.board_counter(s.board_command), git=s.git)
+    if not args.quiet:
+        print(f"counted {len(pages)} page{'s' if len(pages) != 1 else ''} into {s.status} at {data['counted']}")
+        for slug, e in data["pages"].items():
+            print(f"  {slug}: {e['commits']} commits, {e['files']} files, {e['cards']} cards since {e['reviewed']}")
+    for slug, e in data["pages"].items():
+        for err in e["errors"]:
+            print(f"  {slug}: could not count {err}")
+    for b in bad:
+        print(f"  not counted: {b}")
+    text = staleness.report(data, {p.slug: p.title for p in pages}, s.limits)
+    if text:
+        print(text)
+    failed = bool(bad) or any(e["errors"] for e in data["pages"].values())
+    if args.build:
+        failed = _build(s, with_status=True, quiet=args.quiet) != 0 or failed
+    if failed:
+        return 1
+    return 2 if text else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

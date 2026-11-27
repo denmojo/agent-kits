@@ -1,0 +1,12 @@
+# A user unit: copy to ~/.config/systemd/user/, then: systemctl --user enable --now house-docs-serve
+# Replace every [BRACKETED] value. Who may connect is set under [serve] in the settings file.
+[Unit]
+Description=house-docs reading server
+
+[Service]
+Environment=PATH=[PATH]
+ExecStart=[KIT_DIR]/bin/house-docs serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

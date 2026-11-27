@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Keeps the reading server running. Who may connect is set under [serve] in the settings file.
+     Replace every [BRACKETED] value. -->
+<dict>
+  <key>Label</key><string>[LABEL_PREFIX].house-docs-serve</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>[KIT_DIR]/bin/house-docs</string>
+    <string>serve</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>[PATH]</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>[LOG_DIR]/serve.log</string>
+  <key>StandardErrorPath</key><string>[LOG_DIR]/serve.log</string>
+</dict>
+</plist>

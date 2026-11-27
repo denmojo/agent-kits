@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Every night, count how far every page's sources have moved since its review and rebuild both cuts.
+     Stale pages are listed in the log and the job exits 2. Replace every [BRACKETED] value. -->
+<dict>
+  <key>Label</key><string>[LABEL_PREFIX].house-docs-staleness</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>[KIT_DIR]/bin/house-docs</string>
+    <string>staleness</string>
+    <string>--build</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>[PATH]</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>[HOUR]</integer>
+    <key>Minute</key><integer>[MINUTE]</integer>
+  </dict>
+  <key>StandardOutPath</key><string>[LOG_DIR]/staleness.log</string>
+  <key>StandardErrorPath</key><string>[LOG_DIR]/staleness.log</string>
+</dict>
+</plist>

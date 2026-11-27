@@ -1,0 +1,11 @@
+# A user unit: copy to ~/.config/systemd/user/. Replace every [BRACKETED] value.
+# Exit code 2 means stale pages were listed; SuccessExitStatus keeps that from marking the unit failed.
+# To be told, drop the SuccessExitStatus line and add OnFailure= naming a unit that mails or posts.
+[Unit]
+Description=Count how far each house-docs page's sources have moved and rebuild
+
+[Service]
+Type=oneshot
+Environment=PATH=[PATH]
+ExecStart=[KIT_DIR]/bin/house-docs staleness --build
+SuccessExitStatus=2

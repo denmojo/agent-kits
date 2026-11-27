@@ -1,0 +1,40 @@
+# house-docs settings. Copy to ~/.config/house-docs/config.toml (or point HOUSE_DOCS_CONFIG at it)
+# and change what you need. Every key is shown with its default; delete the ones you keep as they are.
+# A key the program does not know stops it, so a misspelling can't be silently ignored.
+# Run `house-docs check` to see what was read.
+
+[site]
+root = "~/house-docs"            # holds pages/, and optionally diagrams/, images/, cards/ and intro.md
+out = "out"                      # relative to root; the cuts go to out/private and out/public
+name = "House Documentation"     # the top bar and the index heading
+groups = []                      # index order, e.g. ["Network", "Machines", "Services"]; others follow A to Z
+public_url = ""                  # where the public cut will be published, e.g. "https://docs.example.org";
+                                 # empty leaves out the link-preview tags, which need whole addresses
+logo = ""                        # an SVG for the top bar, relative to root; empty uses a house outline
+favicon = ""                     # a .ico copied into both cuts, relative to root; empty means none
+
+[tools]
+pandoc = "pandoc"                # a name on PATH or a full path; launchd and cron have a short PATH
+git = "git"
+
+[scan]
+hosts = []                       # every machine name that must never reach the public cut
+ssh_config = "~/.ssh/config"     # its Host and HostName entries are added to hosts; "" skips it
+                                 # With no host names at all, the build refuses to run its scan.
+
+[serve]
+bind = "127.0.0.1"               # an IPv4 address; "0.0.0.0" listens on every interface
+port = 8796
+allow = ["127.0.0.0/8", "::1/128"]   # who gets an answer; add e.g. "100.64.0.0/10" for a tailnet
+                                     # or "192.168.1.20" for one phone; everyone else gets 403
+
+[staleness]
+status = "~/.local/share/house-docs/staleness.json"
+commits = 5                      # a page is stale when any one count reaches its limit
+files = 1
+cards = 3                        # 0 turns a limit off
+board_command = ""               # optional; see README. Empty turns board counting off.
+                                 # e.g. "mytracker done --board {board} --since {since}"
+
+[collectors]
+dirs = []                        # extra folders of collector plugins, e.g. ["~/.config/house-docs/collectors"]

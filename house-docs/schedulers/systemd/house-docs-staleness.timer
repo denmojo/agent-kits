@@ -1,0 +1,10 @@
+# Copy beside the service, then: systemctl --user enable --now house-docs-staleness.timer
+[Unit]
+Description=Nightly house-docs staleness count
+
+[Timer]
+OnCalendar=*-*-* [HOUR]:[MINUTE]:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
