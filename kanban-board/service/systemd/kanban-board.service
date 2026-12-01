@@ -1,0 +1,18 @@
+# Keeps the board server running on Linux. Fill every [BRACKETED] value, save
+# as ~/.config/systemd/user/kanban-board.service, then run
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now kanban-board.service
+
+[Unit]
+Description=Kanban board server
+
+[Service]
+WorkingDirectory=[KIT_DIR]
+Environment=PATH=[PATH]
+Environment=PORT=[PORT]
+ExecStart=[NPM] start
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

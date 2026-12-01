@@ -1,0 +1,39 @@
+#!/bin/sh
+# kanban: runs the board's command-line client, starting the board server
+# first when nothing answers on its port.
+
+# ---- settings (Phase 2 edits this block and nothing below it) ---------------
+KANBAN_DIR="$HOME/.local/share/kanban-board"   # where the kit folder was copied
+KANBAN_PORT=3001                               # the board and its API
+KANBAN_LOG="$HOME/.local/share/kanban-board/server.log"
+# A readable JSON copy of every board, rewritten after each change. Leave
+# empty for none.
+KANBAN_EXPORT=""
+# ------------------------------------------------------------------------------
+
+export PORT="$KANBAN_PORT"
+export KANBAN_API_URL="http://127.0.0.1:$KANBAN_PORT"
+[ -n "$KANBAN_EXPORT" ] && export KANBAN_EXPORT_PATH="$KANBAN_EXPORT"
+
+up() {
+  curl -sf -o /dev/null --max-time 1 "$KANBAN_API_URL/api/projects" 2>/dev/null
+}
+
+if ! up; then
+  # Every stream of the background shell goes to the log or /dev/null. If it
+  # kept this command's stdout, `kanban ... | head` would wait on the server.
+  (cd "$KANBAN_DIR" && exec nohup npm start) >>"$KANBAN_LOG" 2>&1 </dev/null &
+  # A cold start can take several seconds; wait up to about fifteen.
+  tries=0
+  while [ "$tries" -lt 50 ]; do
+    sleep 0.3
+    up && break
+    tries=$((tries + 1))
+  done
+  if ! up; then
+    echo "kanban: the board server did not start; see $KANBAN_LOG" >&2
+    exit 1
+  fi
+fi
+
+exec node "$KANBAN_DIR/cli/dist/index.js" "$@"

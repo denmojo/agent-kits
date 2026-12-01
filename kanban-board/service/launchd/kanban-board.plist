@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keeps the board server running on macOS. Fill every [BRACKETED] value,
+     save as ~/Library/LaunchAgents/[LABEL].plist, and load it with
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/[LABEL].plist -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>[LABEL]</string>
+
+    <key>WorkingDirectory</key>
+    <string>[KIT_DIR]</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>[NPM]</string>
+        <string>start</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>[LOG_DIR]/kanban-board.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>[LOG_DIR]/kanban-board.stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>[PATH]</string>
+        <key>PORT</key>
+        <string>[PORT]</string>
+    </dict>
+</dict>
+</plist>
