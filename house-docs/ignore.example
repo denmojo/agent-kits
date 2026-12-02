@@ -1,0 +1,8 @@
+# Entries `house-docs coverage` leaves out. Copy to ~/.config/house-docs/ignore (or the
+# path in [coverage] ignore). One per line: a launch agent label, or a command or
+# repository as written in [coverage], such as ~/bin/NAME or ~/code/NAME. A # starts a comment.
+# Only the number of entries left out is printed.
+#
+# com.example.scratch-job
+# ~/bin/one-off-helper
+# ~/code/old-experiment

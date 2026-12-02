@@ -36,5 +36,12 @@ cards = 3                        # 0 turns a limit off
 board_command = ""               # optional; see README. Empty turns board counting off.
                                  # e.g. "mytracker done --board {board} --since {since}"
 
+[coverage]
+launchd = "~/Library/LaunchAgents"   # `house-docs coverage` lists what no page names; "" skips a kind
+launchd_prefix = "com."          # only property lists whose names start with this are read
+bin = "~/bin"                    # commands
+code = "~/code"                  # repository folders
+ignore = "~/.config/house-docs/ignore"   # entries to leave out; copy ignore.example there
+
 [collectors]
 dirs = []                        # extra folders of collector plugins, e.g. ["~/.config/house-docs/collectors"]

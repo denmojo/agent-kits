@@ -48,6 +48,13 @@ DEFAULTS: dict[str, dict] = {
         "cards": 3,
         "board_command": "",          # see README; empty turns board counting off
     },
+    "coverage": {
+        "launchd": "~/Library/LaunchAgents",  # launch agent property lists to check; "" skips them
+        "launchd_prefix": "com.",     # only files starting with this are read
+        "bin": "~/bin",               # commands to check; "" skips them
+        "code": "~/code",             # repository folders to check; "" skips them
+        "ignore": "~/.config/house-docs/ignore",  # entries to leave out, one per line; see ignore.example
+    },
     "collectors": {
         "dirs": [],                   # extra folders of collector plugins, loaded after the built-in ones
     },
@@ -125,6 +132,11 @@ class Settings:
     @property
     def allow(self) -> list:
         return [ipaddress.ip_network(n, strict=False) for n in self.raw["serve"]["allow"]]
+
+    # coverage
+    @property
+    def coverage_settings(self) -> dict[str, str]:
+        return dict(self.raw["coverage"])
 
     # staleness
     @property

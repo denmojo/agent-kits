@@ -8,6 +8,8 @@ each page's sources have moved since its review.
                                      count each page's source changes since its review into the status
                                      file; list the pages past the limits and exit 2 when there are any;
                                      --build rebuilds both cuts afterwards so the private cut shows the counts
+  house-docs coverage                list the launch agents, commands and repositories no page names, leaving out
+                                     the entries in the ignore file; reads only, changes nothing
   house-docs check                   print the settings in use and the collectors loaded
 
 Settings come from $HOUSE_DOCS_CONFIG, else ~/.config/house-docs/config.toml (see config.example.toml).
@@ -22,7 +24,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from housedocs import config, facts, staleness  # noqa: E402
+from housedocs import config, coverage, facts, staleness  # noqa: E402
 from housedocs.build import BuildError, build  # noqa: E402
 from housedocs.page import PageError, parse_page  # noqa: E402
 from housedocs.scan import Scanner, host_names  # noqa: E402
@@ -64,6 +66,7 @@ def main(argv=None) -> int:
     t = sub.add_parser("staleness", help="count each page's source changes since its review; exit 2 when any page is stale")
     t.add_argument("--build", action="store_true", help="rebuild both cuts afterwards")
     t.add_argument("--quiet", action="store_true", help="print only the stale pages and errors, nothing when all is fresh")
+    sub.add_parser("coverage", help="list what no page names, minus the ignore file; reads only")
     sub.add_parser("check", help="print the settings in use and the collectors loaded")
     args = parser.parse_args(argv)
 
@@ -88,6 +91,12 @@ def main(argv=None) -> int:
         except RuntimeError as err:
             print(f"scan host names: none ({err})")
             return 1
+        return 0
+
+    if args.command == "coverage":
+        c = s.coverage_settings
+        roots = coverage.Roots(c["launchd"], c["launchd_prefix"], c["bin"], c["code"], c["ignore"])
+        print(coverage.report(coverage.coverage(s.pages, roots)))
         return 0
 
     if args.command == "build":

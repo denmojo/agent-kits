@@ -10,6 +10,7 @@ Python 3.11 or newer, standard library only. Markdown is rendered by pandoc (Git
 bin/house-docs build                       build pages/ into out/private and out/public
 bin/house-docs serve                       serve out/ to the addresses under [serve] allow
 bin/house-docs staleness [--build] [--quiet]
+bin/house-docs coverage                    list what no page names, minus the ignore file
 bin/house-docs check                       print the settings in use and the collectors loaded
 ```
 
@@ -88,6 +89,12 @@ A page is stale when any one count reaches its limit (`commits`, `files` and `ca
 Board counting is off until `board_command` is set. It is a command line, split like a shell line but not run through a shell, in which `{board}` becomes the page's `sources.board` and `{since}` the cutoff in UTC (`2026-11-27T08:00:00Z`). The command prints one line per card that reached done in that span; distinct non-empty lines are counted. A page that lists a board while counting is off shows that on its banner line and makes the run exit 1.
 
 Each private page shows one line under its review date: the three counts and when they were taken, "No change to its sources since this review", "Not yet counted against its sources", or, when `reviewed` has moved since the last count, a note that the next count starts from the new date. Any source that couldn't be counted is named on that line. The public cut shows only the review date. Nothing is written to the pages themselves.
+
+## Coverage
+
+Staleness counts only the pages that exist. A system with no page never shows up in it. `coverage` lists what no page names, in three groups: launch agent labels (the property lists in `[coverage] launchd` whose names start with `launchd_prefix`), the entries of `[coverage] bin`, and the folders of `[coverage] code`. Each group prints its entries under a count of how many are named in no page. An entry is named when its name appears as a whole word anywhere in a page file, in a header's `sources` or in prose. A command with an extension also counts under its bare name. Tests, `.bak` copies, `__pycache__`, a folder named `retired` and hidden entries are skipped by rule and never counted. Set a folder to `""` to skip that group. On a machine without launchd the launch agent group is simply empty.
+
+The file named by `[coverage] ignore` holds the entries to leave out, one per line. `ignore.example` shows the format and the default path is `~/.config/house-docs/ignore`. An entry is a launch agent label, or a command or repository written as the `bin` and `code` settings write it, such as `~/bin/NAME`. A `#` starts a comment. The output says only how many entries it left out. The command reads and prints. It changes no page and writes no status file.
 
 ## Tests
 
