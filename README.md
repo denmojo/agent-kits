@@ -14,7 +14,7 @@ Each kit says which platform it was tested on and what wasn't tested.
 
 | Kit | Builds |
 | --- | --- |
-| [Pasteboard](pasteboard.md) | A private web page where Claude Code replies are posted verbatim, rendered as markdown, with Board and Saved tabs, live updates, a `/pasteboard` skill and a Stop hook, plus a New form for pasting text from elsewhere that Claude reads back as data, never as instructions |
+| [Pasteboard](pasteboard.md) | A private web page where Claude Code replies are posted verbatim, rendered as markdown, with Board and Saved tabs, live updates, a New form for pasting outside text (read back with `pasteboard show`), a Copy button on each code block, a `/pasteboard` skill and a Stop hook |
 | [Vault Structure](vault-structure.md) | An Obsidian vault layout Claude Code follows, in a personal or a work profile: notes filed by type, Maps of Content by topic, an `AGENTS.md` rulebook loaded into every session, standing rules for anything that leaves the machine, and an optional backfill that links an adopted vault's old notes |
 | [Rules After Compaction](rules-after-compaction.md) | A SessionStart hook that puts your rule files back into context word for word after every compaction, chunked under the hook output cap, with a self-check for the wiring |
 | [Corrections Become Guards](corrections-become-guards.md) | A skill that turns a checkable correction into a PreToolUse guard instead of a memory note, with a file guard, a command guard, a guard list and a block log |
